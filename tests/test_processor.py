@@ -101,3 +101,15 @@ class TestProcessText:
         result = process_text("crash text", "summary")
         assert result["status"] == "fallback"
         assert "Сервис генерации" in result["result"]
+
+    # ── Cache miss → invalid content type ──────────────────────────────
+
+    @patch(
+        "services.processor._call_llm",
+        side_effect=LLMServiceError("Invalid content type from LLM"),
+    )
+    def test_invalid_content_type_returns_fallback(self, mock_llm):
+        """Invalid content type from LLM is caught; fallback is returned."""
+        result = process_text("invalid content text", "summary")
+        assert result["status"] == "fallback"
+        assert "Сервис генерации" in result["result"]
